@@ -8,24 +8,14 @@ void placeFood() {};
 int main() {
   auto window = sf::RenderWindow(sf::VideoMode({1920u, 1080u}), "Snake game");
   window.setFramerateLimit(144);
+  constexpr float tileSize = 20.f;  // N pixels per grid cell
 
   // InputHandler inputHandler;
 
   Snake snake;
+  snake.append(sf::Vector2i(1, 1));
   snake.append(sf::Vector2i(1, 2));
-  snake.append(sf::Vector2i(3, 4));
-  snake.append(sf::Vector2i(5, 6));
-  snake.traverse([](const sf::Vector2i& pos) {
-    std::cout << "(" << pos.x << "," << pos.y << ") ";
-  });
-  std::cout << "\n";
-  return 0;
-
-  sf::CircleShape shape(50.f);
-  shape.setPosition(sf::Vector2f(50.f, 200.f));
-
-  // set the shape color to green
-  shape.setFillColor(sf::Color(100, 250, 50));
+  snake.append(sf::Vector2i(1, 3));
 
   while (window.isOpen()) {
     while (const std::optional event = window.pollEvent()) {
@@ -35,7 +25,18 @@ int main() {
     }
 
     window.clear();
-    window.draw(shape);
+
+    // DRAW STUFF HERE
+    snake.traverse([&window, tileSize](const sf::Vector2i& pos) {
+      sf::RectangleShape rect(sf::Vector2f(tileSize, tileSize));
+      rect.setOutlineThickness(2.f);
+      // rect.setOutlineColor(sf::Color(250, 150, 100, 127));
+      rect.setOutlineColor(sf::Color::White);
+      rect.setFillColor(sf::Color::Green);
+      rect.setPosition(sf::Vector2f(pos.x * tileSize, pos.y * tileSize));
+      window.draw(rect);
+    });
+
     window.display();
   }
 }
