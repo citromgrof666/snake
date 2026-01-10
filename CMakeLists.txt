@@ -15,7 +15,11 @@ FetchContent_MakeAvailable(SFML)
 add_library(snake src/snake.cpp)
 target_include_directories(snake PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 
+add_library(input src/input.cpp)
+target_include_directories(input PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include/)
+
 add_executable(main src/main.cpp)
+target_include_directories(main PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 target_compile_features(main PRIVATE cxx_std_17)
 target_link_libraries(main PRIVATE
   ### SFML
@@ -25,6 +29,7 @@ target_link_libraries(main PRIVATE
   # sfml-audio
   ### MY STUFF
   snake
+  input
 )
 
 target_include_directories(main PUBLIC

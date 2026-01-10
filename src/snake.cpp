@@ -1,91 +1,82 @@
 // #include <stdio.h>
 // #include <SFML/System/Vector2.hpp>
-// #include "snake.hpp"
+#include "snake.hpp"
+#include <SFML/System/Vector2.hpp>
+#include <functional>
 
-class Node {
-public:
-  int x{};
-  int y{};
-  Node* next;
-  Node* prev;
-  Node(int x, int y) : x(x), y(y), next(nullptr), prev(nullptr) {}
-  ~Node() = default;
-};
+Node::Node(sf::Vector2i pos) : pos(pos), next(nullptr), prev(nullptr) {}
 
-class Snake {
-public:
-  Snake() : head(nullptr), tail(nullptr) {}
-  ~Snake() {
-    Node* currentNode = head;
-    while (currentNode != nullptr) {
-      Node* nextNode = currentNode->next;
-      delete currentNode;
-      currentNode = nextNode;
-    }
+Snake::Snake() : head(nullptr), tail(nullptr) {}
+Snake::~Snake() {
+  Node* currentNode = head;
+  while (currentNode != nullptr) {
+    Node* nextNode = currentNode->next;
+    delete currentNode;
+    currentNode = nextNode;
   }
-  void prepend(const int& x, const int& y) {
-    Node* newNode = new Node(x, y);
-    if (head == nullptr) {
-      head = newNode;
-      tail = newNode;
-      return;
-    }
-    newNode->next = head;
-    head->prev = newNode;
+}
+
+void Snake::prepend(const sf::Vector2i& pos) {
+  Node* newNode = new Node(pos);
+  if (head == nullptr) {
     head = newNode;
-  }
-  void append(const int& x, const int& y) {
-    Node* newNode = new Node(x, y);
-    if (head == nullptr) {
-      head = newNode;
-      tail = newNode;
-      return;
-    }
-    tail->next = newNode;
-    newNode->prev = tail;
     tail = newNode;
+    return;
   }
-  void deleteTail() {
-    if (tail == nullptr) return;
-    if (tail == head) {
-      delete tail;
-      head = nullptr;
-      tail = nullptr;
-      return;
-    }
-    Node* prevNode = tail->prev;
-    prevNode->next = nullptr;
+  newNode->next = head;
+  head->prev = newNode;
+  head = newNode;
+}
+void Snake::append(const sf::Vector2i& pos) {
+  Node* newNode = new Node(pos);
+  if (head == nullptr) {
+    head = newNode;
+    tail = newNode;
+    return;
+  }
+  tail->next = newNode;
+  newNode->prev = tail;
+  tail = newNode;
+}
+void Snake::deleteTail() {
+  if (tail == nullptr) return;
+  if (tail == head) {
     delete tail;
-    tail = prevNode;
+    head = nullptr;
+    tail = nullptr;
+    return;
   }
-  void moveRight(bool eat = false) {
-    prepend(head->x + 1, head->y);
-    if (!eat) {
-      delete tail;
-    }
-  };
-  void moveLeft(bool eat = false) {
-    prepend(head->x - 1, head->y);
-    if (!eat) {
-      delete tail;
-    }
-  };
-  void moveDown(bool eat = false) {
-    prepend(head->x, head->y + 1);
-    if (!eat) {
-      delete tail;
-    }
-  };
-  void moveUp(bool eat = false) {
-    prepend(head->x, head->y - 1);
-    if (!eat) {
-      delete tail;
-    }
-  };
+  Node* prevNode = tail->prev;
+  prevNode->next = nullptr;
+  delete tail;
+  tail = prevNode;
+}
 
-private:
-  Node* head;
-  Node* tail;
+void Snake::move(const sf::Vector2i& direction, bool eat) {
+  prepend(sf::Vector2i(head->pos + direction));
+  if (!eat) deleteTail();
+}
+void Snake::moveRight(bool eat) {
+  move(sf::Vector2i(1, 0));
+};
+void Snake::moveLeft(bool eat) {
+  move(sf::Vector2i(-1, 0));
+};
+void Snake::moveDown(bool eat) {
+  move(sf::Vector2i(0, 1));
+};
+void Snake::moveUp(bool eat) {
+  move(sf::Vector2i(0, -1));
 };
 
-// Snake::Snake(Node*& head, Node*& tail, const int& x, const int& y) {}
+Node* Snake::getHead() {
+  return head;
+}
+
+void Snake::traverse(const std::function<void(const sf::Vector2i&)>& func) const {
+  Node* currentNode = head;
+  while (currentNode != nullptr) {
+    func(currentNode->pos);
+    currentNode = currentNode->next;
+  }
+}
