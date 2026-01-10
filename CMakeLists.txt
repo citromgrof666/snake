@@ -18,21 +18,22 @@ target_include_directories(snake PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 add_library(input src/input.cpp)
 target_include_directories(input PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 
+add_library(inputBindings src/inputBindings.cpp)
+target_include_directories(inputBindings PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include/)
+target_link_libraries(inputBindings PUBLIC input)
+# add_dependencies(inputBindings input)
+
 add_executable(main src/main.cpp)
 target_include_directories(main PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 target_compile_features(main PRIVATE cxx_std_17)
 target_link_libraries(main PRIVATE
   ### SFML
-  sfml-graphics
-  sfml-window
   sfml-system
+  sfml-window
+  sfml-graphics
   # sfml-audio
   ### MY STUFF
   snake
   input
-)
-
-target_include_directories(main PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_CURRENT_SOURCE_DIR}/h
+  inputBindings
 )
