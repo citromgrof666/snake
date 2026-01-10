@@ -52,14 +52,24 @@ void Snake::deleteTail() {
   tail = prevNode;
 }
 
-void Snake::move(const sf::Vector2i& direction, const uint& cols, const uint& rows, bool eat) {
-  if (!head) return;
-
+bool Snake::move(const sf::Vector2i& direction, const uint& cols, const uint& rows, bool eat) {
   sf::Vector2i newPos;
   newPos.x = (head->pos.x + direction.x + cols) % cols;
   newPos.y = (head->pos.y + direction.y + rows) % rows;
+
+  // Check collision
+  Node* current = head;
+  while (current != nullptr) {
+    if (current->pos == newPos) {
+      return true;
+    }
+    current = current->next;
+  }
+
   prepend(newPos);
   if (!eat) deleteTail();
+
+  return false;
 }
 
 Node* Snake::getHead() {

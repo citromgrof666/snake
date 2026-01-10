@@ -20,7 +20,7 @@ public:
   void append(const sf::Vector2i& pos);
   void deleteTail();
 
-  void move(const sf::Vector2i& direction, const uint& cols, const uint& rows, bool eat = false);
+  bool move(const sf::Vector2i& direction, const uint& cols, const uint& rows, bool eat = false);
   void moveRight(bool eat = false);
   void moveLeft(bool eat = false);
   void moveDown(bool eat = false);

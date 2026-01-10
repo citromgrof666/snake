@@ -1,3 +1,4 @@
+#include <SFML/System/Vector2.hpp>
 #include <iostream>
 #include <SFML/Graphics.hpp>
 #include "snake.hpp"
@@ -20,6 +21,44 @@ void printSnakePositions(const Snake& snake) {
     std::cout << "(" << pos.x << "," << pos.y << ") ";
   });
   std::cout << std::endl;
+}
+
+bool gameOver(sf::RenderWindow& window, unsigned int score, const sf::Font& font) {
+  sf::Text text(font);
+  text.setCharacterSize(60);
+  text.setFillColor(sf::Color::Red);
+  text.setString(
+      "GAME OVER\n SCORE: " + std::to_string(score) +
+      "\nPress Enter to play again or Esc to quit");
+
+  auto rect = text.getLocalBounds();
+  text.setOrigin(sf::Vector2f(rect.position.x + rect.size.x / 2.f, rect.position.y + rect.size.y / 2.f));
+  text.setPosition(sf::Vector2f(window.getSize().x / 2.f, window.getSize().y / 2.f));
+
+  while (window.isOpen()) {
+    while (auto eventOpt = window.pollEvent()) {
+      const sf::Event& event = *eventOpt;
+
+      if (event.is<sf::Event::Closed>()) {
+        window.close();
+        return false;
+      }
+
+      if (const auto* keyEvent = event.getIf<sf::Event::KeyPressed>()) {
+        if (keyEvent->code == sf::Keyboard::Key::Enter)
+          return true;
+
+        if (keyEvent->code == sf::Keyboard::Key::Escape)
+          return false;
+      }
+    }
+
+    window.clear(sf::Color::Black);
+    window.draw(text);
+    window.display();
+  }
+
+  return false;
 }
 
 int main() {
@@ -54,13 +93,14 @@ int main() {
   sf::Clock clock;
   sf::Time moveInterval = sf::seconds(0.2f);
   sf::Time timeSinceLastMove = sf::Time::Zero;
+  bool restart = false;
 
   /* GAME LOOP */
   while (window.isOpen()) {
-
     /* BACKEND */
-    while (const std::optional event = window.pollEvent()) {
-      if (event->is<sf::Event::Closed>()) {
+    while (auto eventOpt = window.pollEvent()) {
+      const sf::Event& event = *eventOpt;
+      if (event.is<sf::Event::Closed>()) {
         window.close();
       }
     }
@@ -74,7 +114,20 @@ int main() {
     // Movement
     if (timeSinceLastMove >= moveInterval) {
       bool eat = (snake.getHead()->pos + direction == foodPos);
-      snake.move(direction, cols, rows, eat);
+      bool collision = snake.move(direction, cols, rows, eat);
+      if (collision) {
+        restart = gameOver(window, score, font);
+        if (restart) {
+          // reset game state
+          snake = Snake();
+          snake.append(sf::Vector2i(cols / 2, rows / 2));
+          direction = sf::Vector2i(0, 1);
+          foodPos = placeFood(cols, rows);
+          score = 0;
+        } else {
+          window.close();
+        }
+      }
       if (eat) {
         score++;
         foodPos = placeFood(cols, rows);
@@ -93,7 +146,7 @@ int main() {
     foodRect.setPosition(sf::Vector2f(foodPos.x * tileSize, foodPos.y * tileSize));
     window.draw(foodRect);
     // draw snake
-    printSnakePositions(snake);
+    // printSnakePositions(snake);
     snake.traverse([&window, tileSize](const sf::Vector2i& pos) {
       sf::RectangleShape rect(sf::Vector2f(tileSize, tileSize));
       rect.setOutlineThickness(2.f);
