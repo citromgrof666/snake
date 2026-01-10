@@ -5,7 +5,7 @@
 #include "inputBindings.hpp"
 #include <random>
 
-sf::Vector2i placeFood(const uint& gridCols, const uint& gridRows) {
+sf::Vector2i placeFood(const unsigned int& gridCols, const unsigned int& gridRows) {
   static std::random_device rd;
   static std::mt19937 gen(rd());
   std::uniform_int_distribution<> xDist(0, gridCols - 1);
@@ -24,16 +24,27 @@ void printSnakePositions(const Snake& snake) {
 
 int main() {
   /* FRONTEND */
-  constexpr uint WINDOW_SIZE_X = 1920u;
-  constexpr uint WINDOW_SIZE_Y = 1080u;
+  constexpr unsigned int WINDOW_SIZE_X = 1920u;
+  constexpr unsigned int WINDOW_SIZE_Y = 1080u;
   constexpr float tileSize = 50.f;  // N pixels per grid cell
-  constexpr uint cols = WINDOW_SIZE_X / tileSize;
-  constexpr uint rows = WINDOW_SIZE_Y / tileSize;
+  constexpr unsigned int cols = WINDOW_SIZE_X / tileSize;
+  constexpr unsigned int rows = WINDOW_SIZE_Y / tileSize;
 
   auto window = sf::RenderWindow(sf::VideoMode({WINDOW_SIZE_X, WINDOW_SIZE_Y}), "Snake game");
   window.setFramerateLimit(144);
 
+  sf::Font font;
+  if (!font.openFromFile("resources/NotoMono-Regular.ttf")) {
+    std::cerr << "Failed to load font!" << std::endl;
+    return -1;
+  }
+  sf::Text scoreText(font);
+  scoreText.setCharacterSize(30);
+  scoreText.setFillColor(sf::Color::White);
+  scoreText.setPosition(sf::Vector2f(10.f, 10.f));
+
   /* BACKEND */
+  unsigned int score{};
   sf::Vector2i direction(0, 1);  // initial snake direction
   InputHandler inputHandler;
   bindSnakeControls(inputHandler, direction);
@@ -65,6 +76,7 @@ int main() {
       bool eat = (snake.getHead()->pos + direction == foodPos);
       snake.move(direction, cols, rows, eat);
       if (eat) {
+        score++;
         foodPos = placeFood(cols, rows);
       }
       timeSinceLastMove = sf::Time::Zero;  // reset timer
@@ -72,6 +84,9 @@ int main() {
 
     /* FRONTEND */
     window.clear();
+    // draw score
+    scoreText.setString("Score: " + std::to_string(score));
+    window.draw(scoreText);
     // draw food
     sf::RectangleShape foodRect(sf::Vector2f(tileSize, tileSize));
     foodRect.setFillColor(sf::Color::Red);

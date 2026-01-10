@@ -37,3 +37,41 @@ target_link_libraries(main PRIVATE
   input
   inputBindings
 )
+
+
+# Define paths
+set(FONT_SRC ${CMAKE_SOURCE_DIR}/resources/NotoMono-Regular.ttf)
+set(FONT_DST $<TARGET_FILE_DIR:main>/resources/NotoMono-Regular.ttf)
+
+# Make sure the target directory exists and copy the font BEFORE building main
+add_custom_command(
+    TARGET main
+    PRE_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:main>/resources
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${FONT_SRC} ${FONT_DST}
+    COMMENT "Copying NotoMono-Regular.ttf to build folder before building main..."
+)
+
+# add_custom_command(
+#   OUTPUT $<TARGET_FILE_DIR:main>/resources/NotoMono-Regular.ttf
+#   COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:main>/resources
+#   COMMAND ${CMAKE_COMMAND} -E copy_if_different
+#         ${CMAKE_SOURCE_DIR}/resources/NotoMono-Regular.ttf
+#         $<TARGET_FILE_DIR:main>/resources/NotoMono-Regular.ttf
+# )
+#
+# add_custom_target(
+#   NotoMono-Regular.ttf_TARGET
+#   DEPENDS
+#     $<TARGET_FILE_DIR:main>/resources/NotoMono-Regular.ttf
+#     resources/NotoMono-Regular.ttf
+# )
+#
+# add_custom_target(
+#   COPY_FONT_TTF_TO_BUILD_DIR_TARGET
+#   DEPENDS
+#   NotoMono-Regular.ttf_TARGET
+#   resources/NotoMono-Regular.ttf
+# )
+#
+# add_dependencies(main COPY_FONT)
