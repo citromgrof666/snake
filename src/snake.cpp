@@ -52,22 +52,15 @@ void Snake::deleteTail() {
   tail = prevNode;
 }
 
-void Snake::move(const sf::Vector2i& direction, bool eat) {
-  prepend(sf::Vector2i(head->pos + direction));
+void Snake::move(const sf::Vector2i& direction, const uint& cols, const uint& rows, bool eat) {
+  if (!head) return;
+
+  sf::Vector2i newPos;
+  newPos.x = (head->pos.x + direction.x + cols) % cols;
+  newPos.y = (head->pos.y + direction.y + rows) % rows;
+  prepend(newPos);
   if (!eat) deleteTail();
 }
-void Snake::moveRight(bool eat) {
-  move(sf::Vector2i(1, 0));
-};
-void Snake::moveLeft(bool eat) {
-  move(sf::Vector2i(-1, 0));
-};
-void Snake::moveDown(bool eat) {
-  move(sf::Vector2i(0, 1));
-};
-void Snake::moveUp(bool eat) {
-  move(sf::Vector2i(0, -1));
-};
 
 Node* Snake::getHead() {
   return head;

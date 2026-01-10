@@ -62,11 +62,10 @@ int main() {
 
     // Movement
     if (timeSinceLastMove >= moveInterval) {
-      if (snake.getHead()->pos == foodPos) {
-        snake.move(direction, true);      // grow the snake
-        foodPos = placeFood(cols, rows);  // spawn new food
-      } else {
-        snake.move(direction);
+      bool eat = (snake.getHead()->pos + direction == foodPos);
+      snake.move(direction, cols, rows, eat);
+      if (eat) {
+        foodPos = placeFood(cols, rows);
       }
       timeSinceLastMove = sf::Time::Zero;  // reset timer
     }
