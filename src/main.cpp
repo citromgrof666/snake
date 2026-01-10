@@ -1,21 +1,27 @@
 #include <SFML/Graphics.hpp>
+// #include "snake.hpp"
 
-int main()
-{
-    auto window = sf::RenderWindow(sf::VideoMode({1920u, 1080u}), "CMake SFML Project");
-    window.setFramerateLimit(144);
+void placeFood() {};
 
-    while (window.isOpen())
-    {
-        while (const std::optional event = window.pollEvent())
-        {
-            if (event->is<sf::Event::Closed>())
-            {
-                window.close();
-            }
-        }
+int main() {
+  auto window = sf::RenderWindow(sf::VideoMode({1920u, 1080u}), "CMake SFML Project");
+  window.setFramerateLimit(144);
 
-        window.clear();
-        window.display();
+  sf::CircleShape shape(50.f);
+  shape.setPosition(sf::Vector2f(50.f, 200.f));
+
+  // set the shape color to green
+  shape.setFillColor(sf::Color(100, 250, 50));
+
+  while (window.isOpen()) {
+    while (const std::optional event = window.pollEvent()) {
+      if (event->is<sf::Event::Closed>()) {
+        window.close();
+      }
     }
+
+    window.clear();
+    window.draw(shape);
+    window.display();
+  }
 }
