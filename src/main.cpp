@@ -85,10 +85,15 @@ int main() {
   /* BACKEND */
   unsigned int score{};
   sf::Vector2i direction(0, 1);  // initial snake direction
+  sf::Vector2i nextDirection = direction;
   InputHandler inputHandler;
-  bindSnakeControls(inputHandler, direction);
+  bindSnakeControls(inputHandler, nextDirection, direction);
   Snake snake;
-  snake.append(sf::Vector2i((WINDOW_SIZE_X / 2) / tileSize, (WINDOW_SIZE_Y / 2) / tileSize));
+  sf::Vector2i startPos((WINDOW_SIZE_X / 2) / tileSize, (WINDOW_SIZE_Y / 2) / tileSize);
+  for (int i = 0; i < 3; i++) {
+    snake.append(startPos + sf::Vector2i(0, -1) * i);
+  }
+
   sf::Vector2i foodPos = placeFood(cols, rows);
   sf::Clock clock;
   sf::Time moveInterval = sf::seconds(0.2f);
@@ -113,6 +118,7 @@ int main() {
 
     // Movement
     if (timeSinceLastMove >= moveInterval) {
+      direction = nextDirection;
       bool eat = (snake.getHead()->pos + direction == foodPos);
       bool collision = snake.move(direction, cols, rows, eat);
       if (collision) {
@@ -120,8 +126,11 @@ int main() {
         if (restart) {
           // reset game state
           snake = Snake();
-          snake.append(sf::Vector2i(cols / 2, rows / 2));
+          for (int i = 0; i < 3; i++) {
+            snake.append(startPos + sf::Vector2i(0, -1) * i);
+          }
           direction = sf::Vector2i(0, 1);
+          nextDirection = direction;
           foodPos = placeFood(cols, rows);
           score = 0;
         } else {
